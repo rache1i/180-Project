@@ -4,5 +4,4 @@ public interface UserInterface {
 
     public String setUsername();
     public String setPassword();
-
 }
