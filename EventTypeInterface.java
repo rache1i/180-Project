@@ -9,4 +9,6 @@ public interface EventTypeInterface {
 
     public String getEventName();
     public String setEventName();
+
+    public boolean getIsSpecialEvent();
 }
