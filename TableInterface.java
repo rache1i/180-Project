@@ -11,7 +11,7 @@ public interface TableInterface {
     public boolean setSpecialEvents();
 
 
-    public getTableName();
+    public String getTableName();
 
 
     public boolean getTableAvailability();
