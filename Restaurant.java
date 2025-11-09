@@ -4,6 +4,7 @@ public class Restaurant {
     private int openTime;
     private int closeTime;
     private ArrayList<Table> allTables;
+}
 
     public Restaurant(int openTime, int closeTime) {
         this.openTime = openTime;
