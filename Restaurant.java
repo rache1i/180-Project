@@ -32,9 +32,9 @@ public class Restaurant {
         }
 
         //finds the smallest posssible table that fits the party size and is available at the time, returns true if there is an available table and false if not
-        for (int i; i < tableMaxSize; i++) {
+        for (int i; i <= tableMaxSize; i++) {
             for (Table t: allTables) {
-                if (i.getNumSeats() == numseats && t.getTableAvailability(time)) {
+                if (t.getNumSeats() == i && t.getTableAvailability(time)) {
                     t.setTableAvailability(time, false);
                     return true;
                 } else {
