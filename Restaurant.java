@@ -26,7 +26,7 @@ public class Restaurant {
         //finds the maximum table size
         int tableMaxSize = 0;
         for (Table t: allTables) {
-            if t.getNumSeats() > tableMaxSize {
+            if (t.getNumSeats() > tableMaxSize) {
                 tableMaxSize = t.getNumSeats();
             }
         }
