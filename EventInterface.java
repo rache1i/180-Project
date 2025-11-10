@@ -1,4 +1,4 @@
-public interface EventTypeInterface {
+public interface EventInterface {
     public int getDay();
     public int setDay();
 
