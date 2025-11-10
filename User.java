@@ -30,6 +30,38 @@ public class User implements UserInterface {
         }
     */
 
+    // --- METHODS REQUIRED BY USERINTERFACE --- //
+
+    @Override
+    public String getUsername() {
+        return username;
+    }
+
+    @Override
+    public void setUsername(String username) {
+        // This interface is unusual. It requires setters to return a String.
+        // We will assume it wants the new value returned.
+        // A standard setter would return 'void'.
+        this.username = username;
+    }
+
+    @Override
+    public String getPassword() {
+        return password;
+    }
+
+    @Override
+    public void setPassword(String password) {
+        // Like setUsername(), this is an unusual setter.
+        this.password = password;
+    }
+
+    @Override
+    public ArrayList<Event> getUserEvent() {
+        return this.userEvent;
+    }
+
+    // -- CLASS-SPECIFIC METHODS -- //
     /**
      * Helper Method
      * Saves the entire userEvent ArrayList to Reservations.txt
@@ -41,14 +73,13 @@ public class User implements UserInterface {
              PrintWriter pw = new PrintWriter(fw)) {
 
             // Loop for each Event object called e in the userEvent ArrayList 
-            // FIXME (prob has to do with EventInterface eh not a big deal)
             for (Event e : userEvent) {
                 String reservationData = username + "," +
                                          e.getEventName() + "," +
                                          e.getDay() + "," +
                                          e.getTime() + "," +
                                          e.getPartySize() + "," +
-                                         e.isSpecialEvent();
+                                         e.getIsSpecialEvent();
                 pw.println(reservationData);
             }
 
@@ -78,7 +109,7 @@ public class User implements UserInterface {
         boolean removed = userEvent.removeIf(e ->
             e.getEventName().equals(eventName) &&
             e.getDay() == day                  &&
-            e.getTime  == time
+            e.getTime()  == time
         );
 
         // If removing was successful, call the helper

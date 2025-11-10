@@ -1,14 +1,14 @@
 public interface EventInterface {
     public int getDay();
-    public int setDay();
+    public void setDay(int day);
 
 
     public int getTime();
-    public int setTime();
+    public void setTime(int time);
 
 
     public String getEventName();
-    public String setEventName();
+    public void setEventName(String eventName);
 
     
     public boolean getIsSpecialEvent();

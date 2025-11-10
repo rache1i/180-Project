@@ -5,7 +5,7 @@ public interface UserInterface {
     public String getPassword();
     public ArrayList<Event> getUserEvent();
 
-    public String setUsername();
-    public String setPassword();
+    public void setUsername(String username);
+    public void setPassword(String password);
 }
 
