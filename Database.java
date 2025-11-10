@@ -8,7 +8,7 @@ import java.awt.*;
  * I find the layout extremely ugly but now is not the time to be picky :p haha
  *
  * TODOs:
- * Ensure that usernames are unique (I didn't' create this condition yet)
+ * Ensure that usernames are unique (I didn't create this condition yet)
  * A rudimentary password check exists though 
  * 
  * @author occasionallysomebody (Ann Kim)
