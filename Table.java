@@ -4,7 +4,7 @@ public class Table implements TableInterface {
     private String tableName;
     private boolean[][] tableAvailability;
 
-    //create a new table, assign a 2d matrix for restaurant hours up to 7 days in advance
+    // create a new table, assign a 2d matrix for restaurant hours up to 7 days in advance
     public Table(int numSeats, String tableName, Restaurant r) {
         this.numSeats = numSeats;
         this.availableSeats = numSeats;
@@ -12,7 +12,7 @@ public class Table implements TableInterface {
         this.tableAvailability = new boolean[7][r.getCloseTime() - r.getOpenTime()];
     }
 
-    //getters and setters
+    // getters and setters
     public int getNumSeats() {
         return numSeats;
     }

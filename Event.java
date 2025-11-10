@@ -1,6 +1,6 @@
 public class Event implements EventInterface {
-    // There might be an issue with vincent's EventInterface.java and Hamza's EventInterface.java.
-        // > Those two should be the same file
+
+    // -- FIELDS -- //
     private String eventName;
     private int day;
     private int time;
@@ -17,7 +17,7 @@ public class Event implements EventInterface {
         this.isSpecialEvent = isSpecialEvent;
     }
 
-    //Methods
+    // -- METHODS -- //
     public String getEventName() {
         return eventName;
     }
