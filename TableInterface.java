@@ -1,19 +1,19 @@
 public interface TableInterface {
     public int getNumSeats();
-    public int setNumSeats();
+    public void setNumSeats(int numSeats);
 
 
     public int getAvailableSeats();
-    public int setAvailableSeats();
+    public void setAvailableSeats(int availableSeats);
 
 
     public boolean getSpecialEvents();
-    public boolean setSpecialEvents();
+    public void setSpecialEvents(boolean specialEvents);
 
 
     public String getTableName();
 
 
-    public boolean getTableAvailability();
-    public boolean setTableAvailability();
+    public boolean getTableAvailability(int day, int time);
+    public void setTableAvailability(int day, int time, boolean isAvailable);
 }
