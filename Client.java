@@ -165,19 +165,19 @@ public class Client {
 
                 do {
                     System.out.println("What day is your event on? (0 is today, 7 is a week from today)");
-                    int day = scanner.nextInt();
+                    int day = scan.nextInt();
                 } while (day < 0 || day > 7);
                 writer.println(day);
 
                 do {
                     System.out.println("What time is your event? (24-hour format)");
-                    int time = scanner.nextInt();
+                    int time = scan.nextInt();
                     writer.println(time);
                 } while (time < 0 || time > 23);
                 writer.println(time);
 
                 System.out.println("What is the name of your event?");
-                String eventName = scanner.nextLine();
+                String eventName = scan.nextLine();
                 writer.println(eventName);
 
                 //read response from server and print it out
