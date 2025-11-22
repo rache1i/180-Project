@@ -152,6 +152,30 @@ public class Client {
             
         // -- End of Login and Account Creation Logic -- //
 
+        // -- Start of Event Creation Logic (Rachel) -- // 
+            //prompt user for party size, day, time, and event name. Send each of those to server
+            System.out.println("What is your party size?");
+            int partySize = scan.nextInt();
+            writer.println(partySize);
+
+            System.out.println("What day is your event on? (0 is today, 7 is a week from today)");
+            int day = scanner.nextInt();
+            writer.println(day);
+
+            System.out.println("What time is your event? (24-hour format)");
+            int time = scanner.nextInt();
+            writer.println(time);
+
+            System.out.println("What is the name of your event?");
+            String eventName = scanner.nextLine();
+            writer.println(eventName);
+
+            //read response from server and print it out
+            String bookingResult = reader.readLine();
+            System.out.println(bookingResult);
+
+        // -- ENd of Event Creation Logic (Rachel) -- //
+
 
             // --- START DELETE EVENT RESERVATION LOGIC (Ann) --- //
             try {
