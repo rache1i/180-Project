@@ -1,36 +1,147 @@
 import java.io.*;
 import java.net.*;
+import java.util.ArrayList;
 
 public class Server {
     public static void main(String[] args) {
         try {
+            // -- Server Socket Setup -- //
             ServerSocket serverSocket = new ServerSocket(4242);
             // Wait for a client to connect
             System.out.println("Waiting for the client to connect...");
             Socket socket = serverSocket.accept();
             System.out.println("Client connected!");
 
+            // -- File Writers and Readers Setup -- //
             BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            FileWriter unfw = new FileWriter("Username.txt", true);
-            FileWriter pwfw = new FileWriter("Password.txt", true);
-            PrintWriter userWriter = new PrintWriter(unfw, true);
-            PrintWriter passWriter = new PrintWriter(pwfw, true);
+            FileWriter unfw = new FileWriter("Username.txt", true); 
+            FileWriter pwfw = new FileWriter("Password.txt", true); 
+            PrintWriter userWriter = new PrintWriter(unfw, true); // Writes to the Username.txt file with auto-flush enabled
+            PrintWriter passWriter = new PrintWriter(pwfw, true); // Writes to the Password.txt file with auto-flush enabled
+            
+            PrintWriter clientWriter = new PrintWriter(socket.getOutputStream(), true); // Writes to the client with auto-flush enabled
 
-            // Read the username sent by the client
-            String username = reader.readLine();
-            userWriter.write(username);
-            userWriter.println();
+            BufferedReader usernameFileReader = new BufferedReader(new FileReader("Username.txt")); // Reads from the Username.txt file
+            BufferedReader passwordFileReader = new BufferedReader(new FileReader("Password.txt")); // Reads from the Password.txt file
 
-            // Read the password sent by the client
-            String password = reader.readLine();
-            passWriter.write(password);
-            passWriter.println();
+            // -- Load existing usernames and passwords into ArrayLists -- //
+            ArrayList <String> usernames = new ArrayList<>();
+            ArrayList <String> passwords = new ArrayList<>();
+
+            for (String u = usernameFileReader.readLine(); u != null; u = usernameFileReader.readLine()) {
+                usernames.add(u);
+            }
+            for (String p = passwordFileReader.readLine(); p != null; p = passwordFileReader.readLine()) {
+                passwords.add(p);
+            }
+
+            // -- Variables -- //
+
+            // Very Important
+            // Index variable to keep track of the position of the username in the list, which will be used to check the corresponding password
+            // Use variable index to match the username and password in to the same index in the ArrayLists
+            int index;
+
+            String action; // Variable to hold the action sent by the client (0 for login, 1 for create account)
+            String username; // Variable to hold the username sent by the client during login or account creation
+            String password; // Variable to hold the password sent by the client during login or account creation
+
+            // -- Main Server Logic -- //
+            // Read the action from the client (0 for login, 1 for create account)
+            action = reader.readLine(); 
+            if (action.equals("0")) {
+
+                // Read the username sent by the client
+                // Check if the username exists in the list of usernames
+                // If it exists, send "Username Found" to the client, otherwise send "Username Not Found"
+                boolean found = false;
+                index = -1;
+                while (!found) {
+                    username = reader.readLine();
+
+                    boolean exist = false;
+                    for (int i = 0; i < usernames.size(); i++) {
+                        if (usernames.get(i).equals(username)) {
+                            exist = true;
+                            index = i;
+                            break;
+                        }
+                    }
+                    System.out.println("Username received: " + username);
+                    System.out.println("Index: " + index);
+                    System.out.println("Exist: " + exist);
+
+                    if (exist) {
+                        clientWriter.write("Username Found");
+                        clientWriter.println();
+                        found = true;
+                    } else {
+                        clientWriter.write("Username Not Found");
+                        clientWriter.println();
+                    }
+                }
+                
+                // Read the password sent by the client
+                //matches it to the index of the username
+                // checks if it matches the password in the same index of the password list
+                boolean passwordMatch = false;
+                while (!passwordMatch) {
+                    password = reader.readLine();
+                    if (passwords.get(index).equals(password)) {
+                        clientWriter.write("Correct Password");
+                        clientWriter.println();
+                        passwordMatch = true;
+                    } else {
+                        clientWriter.write("Incorrect Password");
+                        clientWriter.println();
+                    }
+                }
+
+                
+            } else if (action.equals("1")) {
+                // Read the username sent by the client
+                // Checks if the username already exists in the list of usernames
+                // Sends error to client
+                boolean isUnique = false;
+
+                while (!isUnique) {
+                    username = reader.readLine();
+                    if (username == null) {
+                        return;  // client disconnected
+                    }
+
+                    boolean taken = false;
+                    for (String u : usernames) {
+                        if (u.equals(username)) {
+                            taken = true;
+                            break;
+                        }
+                    }
+
+                    if (taken) {
+                        clientWriter.println("User Taken");
+                    } else {
+                        clientWriter.println("Username Accepted");
+                        userWriter.println(username);
+                        usernames.add(username);
+                        isUnique = true;
+                    }
+                }
+
+                // Read the password sent by the client
+                password = reader.readLine();
+                passWriter.write(password);
+                passWriter.println();
+            }
+            
             
 
             serverSocket.close();
             reader.close();
             userWriter.close();
             passWriter.close();
+            usernameFileReader.close();
+            passwordFileReader.close();
         } catch (IOException e) {
              System.err.println("Error in Server: " + e.getMessage());
              e.printStackTrace();

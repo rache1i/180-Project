@@ -5,53 +5,155 @@ import java.net.*;
 public class Client {
     public static void main(String[] args) {
         try {
+
+            // -- Utility Variables -- //
             Scanner scan = new Scanner(System.in);
             Socket socket = new Socket("localhost", 4242);
             BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             PrintWriter writer = new PrintWriter(socket.getOutputStream(), true);
 
-            //Username with Parameters
-            //Work on Username Length and Uniqueness later
-            //Also need to work on the no speacial characters and no spaces conditions
-            String username;
+            // -- Account Creation Variables -- //
+            String createUsername; // Variable to hold the username during account creation
+            String createPassword; // Variable to hold the password during account creation
+            String username; // Variable to hold the username during login
+            String password; // Variable to hold the password during login
+            String hasAccount;
+            String userExist;
+            String passExist;
+            String uniqueUsername;
+            String confirmPassword;
 
-            do {
-                System.out.println("Enter your username:");
-                username = scan.nextLine();
-                if (username.isEmpty()) {
-                    System.out.println("Username cannot be empty. Please try again.");
-                } else {
+            // -- Account Creation/Login Logic -- //
+            // Couldn't figure out how to loop account creation question.
+            // problem may be from server and client arent synced correctly after the first loop
+            System.out.println("Do you already have an account? (yes/no)");
+            hasAccount = scan.nextLine().trim().toLowerCase();
+            
+            // -- Login Logic -- //
+            if (hasAccount.equals("yes")) {
+                writer.write("0"); // Send a signal to the server that we want to log in
+                writer.println();
+
+                while (true) {
+                    System.out.println("Please enter your username:");
+                    username = scan.nextLine();
                     writer.write(username);
                     writer.println();
-                    break;
-                }
-            } while (true);
-            writer.write(username);
-            writer.println();
-            
-            //simple Password input + confirmation
-            //Work on password length and special character conditions later
-            // Also need to work on the no spaces condition
-            System.out.println("Enter your password:");
-            String password = scan.nextLine();
-            System.out.println("Confirm your password:");
-            String confirmPassword = scan.nextLine();
 
-            do {
-                if (!password.equals(confirmPassword)) {
-                    System.out.println("Passwords do not match. Please try again.");
-                    System.out.println("Enter your password:");
-                    password = scan.nextLine();
-                    System.out.println("Confirm your password:");
+                    //Its not reading the file right after the first fail test
+                    userExist = reader.readLine(); // Read the response from the server regarding username existence
+                    if (userExist.equals("Username Found")) {
+
+                        // Password input
+                        System.out.println("Username found.");
+                        while (true) {
+                            System.out.println("Please enter your password:");
+                            password = scan.nextLine();
+                            writer.write(password);
+                            writer.println();
+                            passExist = reader.readLine(); // Read the response from the server regarding password correctness
+                            if (passExist.equals("Correct Password")) {
+                                System.out.println("Login successful! Welcome, " + username + "!");
+                                break;
+                            } else {
+                                System.out.println("Incorrect password. Please try again.");
+                            }
+                        }
+
+                        break; // Exit the loop after successful login
+                        
+
+                    } else if (userExist.equals("Username Not Found")) {
+                        System.out.println("Username not found. Please try again.");
+                        System.out.println(userExist);
+                    }
+                }
+                
+            // -- Account Creation Logic -- //
+            } else if (hasAccount.equals("no")) {
+                // Creates Username with parameters and checks for uniqueness
+                // Loop until a valid username is entered and accepted by the server
+                // Current parameters: 3-15 characters, no spaces, only letters and numbers
+                // no null or empty usernames allowed
+                writer.write("1"); // Send a signal to the server that we want to create an account
+                writer.println();
+                do {
+                    System.out.println("Create your Username:");
+                    createUsername = scan.nextLine();
+
+
+                    if (createUsername.isEmpty()) {
+                        System.out.println("Username cannot be empty. Please try again.");
+                    } else if (createUsername.length() < 3 || createUsername.length() > 15) {
+                        System.out.println("Username must be between 3 and 15 characters long. Please try again.");
+                    } else if (createUsername.contains(" ")) {
+                        System.out.println("Username cannot contain spaces. Please try again.");
+                    } else if (!createUsername.matches("[a-zA-Z0-9]+")) {
+                        System.out.println("Username can only contain letters and numbers. Please try again.");
+                    } else if (createUsername.equals(null)) {
+                        System.out.println("Username cannot be empty. Please try again.");
+                    } else { 
+                        writer.write(createUsername);
+                        writer.println();
+                        uniqueUsername = reader.readLine(); // Read the response from the server regarding username uniqueness
+
+                        if (uniqueUsername.equals("User Taken")) {
+                            System.out.println("Username already exists. Please choose a different username.");
+                        } else {
+                            System.out.println(uniqueUsername); // This should print "Username Accepted"
+                            createUsername = null; // Clear the username variable for security
+                            break;
+                        }
+                    }
+                } while (true);
+
+                // Password creation with parameters and confirmation
+                // Loop until a valid password is entered and confirmed
+                // Current parameters: 6-15 characters, no spaces, only letters and numbers
+                // no null or empty passwords allowed
+                do {
+                    System.out.println("Create your Password:");
+                    createPassword = scan.nextLine();
+
+                    if (createPassword.isEmpty()) {
+                        System.out.println("Password cannot be empty. Please try again.");
+                        continue;
+                    } else if (createPassword.length() < 6 || createPassword.length() > 15) {
+                        System.out.println("Password must be between 6 and 15 characters long. Please try again.");
+                        continue;
+                    } else if (createPassword.contains(" ")) {
+                        System.out.println("Password cannot contain spaces. Please try again.");
+                        continue;
+                    }else if (!createPassword.matches("[a-zA-Z0-9]+")) {
+                        System.out.println("Password can only contain letters and numbers. Please try again.");
+                        continue;
+                    }
+
+                    System.out.println("Confirm your password:"); // Ask the user to confirm their password
                     confirmPassword = scan.nextLine();
-                }
-            } while (!password.equals(confirmPassword));
 
-            writer.write(password);
-            writer.println();
-            password = null;
-            confirmPassword = null;
+                    // Check if the password and confirmation match
+                    if (!createPassword.equals(confirmPassword)) {
+                        System.out.println("Passwords do not match. Please try again.");
+                    } else {
+                        writer.write(createPassword);
+                        writer.println();
+                        createPassword = null;
+                        confirmPassword = null;
+                        break; // Exit the loop after successful password creation
+                    }
+                } while (true);
+                
+                // After successful account creation, print a welcome message
+                System.out.println("Account created successfully! Welcome.");
+            } else {
+                System.out.println("Invalid input. Please enter 'yes' or 'no'.");
+            }
+            
+            // -- After Log in or Account Creation -- //
+            System.out.println("This should appear after login or account creation.");
 
+            // -- Clean up resources -- //
             scan.close();
             socket.close();
             writer.close();
