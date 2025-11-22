@@ -154,25 +154,40 @@ public class Client {
 
         // -- Start of Event Creation Logic (Rachel) -- // 
             //prompt user for party size, day, time, and event name. Send each of those to server
-            System.out.println("What is your party size?");
-            int partySize = scan.nextInt();
-            writer.println(partySize);
+            try {
 
-            System.out.println("What day is your event on? (0 is today, 7 is a week from today)");
-            int day = scanner.nextInt();
-            writer.println(day);
+                do {
+                    System.out.println("What is your party size?");
+                    int partySize = scan.nextInt();
+                } while (partySize <= 0 || partySize > 40);
+                writer.println(partySize);
+    
 
-            System.out.println("What time is your event? (24-hour format)");
-            int time = scanner.nextInt();
-            writer.println(time);
+                do {
+                    System.out.println("What day is your event on? (0 is today, 7 is a week from today)");
+                    int day = scanner.nextInt();
+                } while (day < 0 || day > 7);
+                writer.println(day);
 
-            System.out.println("What is the name of your event?");
-            String eventName = scanner.nextLine();
-            writer.println(eventName);
+                do {
+                    System.out.println("What time is your event? (24-hour format)");
+                    int time = scanner.nextInt();
+                    writer.println(time);
+                } while (time < 0 || time > 23);
+                writer.println(time);
 
-            //read response from server and print it out
-            String bookingResult = reader.readLine();
-            System.out.println(bookingResult);
+                System.out.println("What is the name of your event?");
+                String eventName = scanner.nextLine();
+                writer.println(eventName);
+
+                //read response from server and print it out
+                String bookingResult = reader.readLine();
+                System.out.println(bookingResult);
+            } catch (InputMismatchException ime) {
+                System.out.println("Invalid input. Please enter in numeric values for party size, day, and time.");
+            } catch (Exception e) {
+                System.out.println("Unknown exception");
+            }
 
         // -- ENd of Event Creation Logic (Rachel) -- //
 
