@@ -17,6 +17,11 @@ public class User implements UserInterface {
         this.userEvent = new ArrayList<>();
     }
 
+    // CRITICAL empty constructor for Server.java logic
+    public User() {
+        this.username = null;
+    }
+
     // -- METHODS -- //
     /* UserInterface.java:
         public interface UserInterface {

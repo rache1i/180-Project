@@ -17,6 +17,11 @@ public class Event implements EventInterface {
         this.isSpecialEvent = isSpecialEvent;
     }
 
+    // CRITICAL empty constructor for Server.java
+    public Event() {
+        this.eventName = null;
+    }
+
     // -- METHODS -- //
     public String getEventName() {
         return eventName;
