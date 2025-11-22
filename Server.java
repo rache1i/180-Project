@@ -5,7 +5,7 @@ import java.util.ArrayList;
 public class Server {
     public static void main(String[] args) {
         try {
-            // --Login and Account Creation (Vincent) -- //
+            // -- Login and Account Creation (Vincent) -- //
             // -- Server Socket Setup -- //
             ServerSocket serverSocket = new ServerSocket(4242);
             // Wait for a client to connect
@@ -83,7 +83,7 @@ public class Server {
                 }
                 
                 // Read the password sent by the client
-                //matches it to the index of the username
+                // matches it to the index of the username
                 // checks if it matches the password in the same index of the password list
                 boolean passwordMatch = false;
                 while (!passwordMatch) {
@@ -139,7 +139,6 @@ public class Server {
             // --- START DELETE RESERVATION LOGIC (Ann) --- //
                 PrintWriter reservationPW = new PrintWriter("Reservation.txt");
                 User u = new User();
-                Event e = new Event();
                 String reservationData; // each line in Reservation.txt
                 while ((reservationData = reader.readLine()) != null) {
                     if (reservationData.contains(u.getUsername())) {
