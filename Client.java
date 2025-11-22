@@ -5,7 +5,7 @@ import java.net.*;
 public class Client {
     public static void main(String[] args) {
         try {
-
+            // -- Login and Account Creation (Vincent) -- //
             // -- Utility Variables -- //
             Scanner scan = new Scanner(System.in);
             Socket socket = new Socket("localhost", 4242);
@@ -150,10 +150,35 @@ public class Client {
                 System.out.println("Invalid input. Please enter 'yes' or 'no'.");
             }
             
-            // -- After Log in or Account Creation -- //
-            System.out.println("This should appear after login or account creation.");
+        // -- End of Login and Account Creation Logic -- //
 
-            // -- Clean up resources -- //
+
+            // --- START DELETE EVENT RESERVATION LOGIC (Ann) --- //
+            try {
+                System.out.println("Type name of event you want to delete.");
+                String eventName = scan.nextLine();
+                
+                // send the message to the server using PrintWriter
+                writer.write(eventName);
+                writer.println();
+                writer.flush(); // CRITICAL: ensure data is sent to the server
+                System.out.printf("Sent to server:\n%s\n", eventName);
+
+                // Wait for a response
+                String serverOutput = reader.readLine();
+                
+                // Once the message comes in, print it to see what processing was performed
+                System.out.printf("Received from server: \n%s\n", serverOutput);
+
+            } catch (FileNotFoundException e) {
+                System.err.println("Err! Reservations.txt file not found.");
+            } catch (NoSuchElementException e) {
+                System.err.println("Err! Event doesn't exist in Reservations.txt"); 
+            } catch (Exception e) {
+                System.err.println("Uh oh! Unknown exception occurred. Please debug.");
+            }
+            // --- END DELETE RESERVATION LOGIC (Ann) --- //
+
             scan.close();
             socket.close();
             writer.close();

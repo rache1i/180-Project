@@ -5,6 +5,7 @@ import java.util.ArrayList;
 public class Server {
     public static void main(String[] args) {
         try {
+            // --Login and Account Creation (Vincent) -- //
             // -- Server Socket Setup -- //
             ServerSocket serverSocket = new ServerSocket(4242);
             // Wait for a client to connect
@@ -133,8 +134,32 @@ public class Server {
                 passWriter.write(password);
                 passWriter.println();
             }
-            
-            
+            // -- End of Login and Account Creation Logic -- //
+
+            // --- START DELETE RESERVATION LOGIC (Ann) --- //
+                PrintWriter reservationPW = new PrintWriter("Reservation.txt");
+                User u = new User();
+                Event e = new Event();
+                String reservationData; // each line in Reservation.txt
+                while ((reservationData = reader.readLine()) != null) {
+                    if (reservationData.contains(u.getUsername())) {
+                        // rdp stands for reservationDataParts
+                        String[] rdp = reservationData.split(",");
+                        u.removeEvent(
+                            rdp[1],                      // eventName
+                            Integer.parseInt(rdp[2]),    // day
+                            Integer.parseInt(rdp[3]),    // time
+                            Integer.parseInt(rdp[4]),    // partySize
+                            Boolean.parseBoolean(rdp[5]) // isSpecialEvent
+                        );
+                    }
+                }
+                String serverOutput = u.getUserEvent().toString();
+                reservationPW.println(serverOutput);
+                reservationPW.flush(); // CRITICAL: ensures data is sent to client
+                reservationPW.close();
+                System.out.printf("Sent to client: \n%s\n", serverOutput);
+            // --- END DELETE RESERVATION LOGIC (Ann) --- //
 
             serverSocket.close();
             reader.close();
