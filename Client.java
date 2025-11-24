@@ -40,7 +40,7 @@ public class Client {
                     writer.write(username);
                     writer.println();
 
-                    //Its not reading the file right after the first fail test
+                    // Its not reading the file right after the first fail test
                     userExist = reader.readLine(); // Read the response from the server regarding username existence
                     if (userExist.equals("Username Found")) {
 
@@ -154,14 +154,19 @@ public class Client {
 
         // -- Start of Event Creation Logic (Rachel) -- // 
             // prompt user for party size, day, time, and event name. Send each of those to server
+            // fixByAnn(Event Creation Logic): Split into two requests: 1. Check Availability, 2. Send Name.
             try {
                 // must vars declare outside loop first
                 int partySize;
                 do {
                     System.out.println("What is your party size?");
-                    partySize = scan.nextInt();
+                    try {
+                        partySize = Integer.parseInt(scan.nextLine());/*scan.nextInt();*/
+                    } catch (NumberFormatException e) {
+                        partySize = -1; // invalid, force loop to repeat
+                    }
                 } while (partySize <= 0 || partySize > 40);
-                writer.println(partySize);
+                //writer.println(partySize);
     
 
                 int day;
@@ -169,28 +174,45 @@ public class Client {
                     System.out.println("What day is your event on? (0 is today, 7 is a week from today)");
                     day = scan.nextInt();
                 } while (day < 0 || day > 7);
-                writer.println(day);
+                //writer.println(day);
 
                 int time;
                 do {
                     System.out.println("What hour is your event? " +
-                                       "(24-hour format, accepts integers 0-23 )");
+                                       "(24-hour format, accepts integers 9-17 )");
                     time = scan.nextInt();
-                    writer.println(time);
-                } while (time < 0 || time > 23);
+                        // OPEN                  // CLOSE 
+                } while (time < 9 /*0*/ || time > 17 /*23*/);
+                //writer.println(time);
+
+                // STEP 1: Send data to check availability
+                writer.println(partySize);
+                writer.println(day);
                 writer.println(time);
 
-                System.out.println("What is the name of your event?");
-                String eventName = scan.nextLine();
-                writer.println(eventName);
+                // STEP 2: Read immediate response from server
+                String serverStep1Response = reader.readLine();
+                
+                // STEP 3. ONLY ask for name if server send success path 3a
+                if (serverStep1Response.equals("AVAILABLE")) {
+                    System.out.println("What is the name of your event?");
+                    // Consume leftover newline from nextInt
+                    scan.nextLine();
+                    String eventName = scan.nextLine();
+                    writer.println(eventName);
 
-                //read response from server and print it out
-                String bookingResult = reader.readLine();
-                System.out.println(bookingResult);
+                    //read response from server and print it out
+                    String bookingResult = reader.readLine();
+                    System.out.println(bookingResult);
+                } else {
+                    // Not available
+                    System.out.println(serverStep1Response);
+                }
             } catch (InputMismatchException ime) {
                 System.out.println("Invalid input. Please enter in numeric values for party size, day, and time.");
             } catch (Exception e) {
                 System.out.println("Unknown exception");
+                e.printStackTrace();
             }
 
         // -- End of Event Creation Logic (Rachel) -- //

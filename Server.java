@@ -85,16 +85,15 @@ public class Server {
                 // Read the password sent by the client
                 // matches it to the index of the username
                 // checks if it matches the password in the same index of the password list
+        
                 boolean passwordMatch = false;
                 while (!passwordMatch) {
                     password = reader.readLine();
                     if (passwords.get(index).equals(password)) {
-                        clientWriter.write("Correct Password");
-                        clientWriter.println();
+                        clientWriter.println("Correct Password");
                         passwordMatch = true;
                     } else {
-                        clientWriter.write("Incorrect Password");
-                        clientWriter.println();
+                        clientWriter.println("Incorrect Password");
                     }
                 }
 
@@ -140,37 +139,78 @@ public class Server {
             User u = new User();
             PrintWriter reservationPW = new PrintWriter(socket.getOutputStream(), true);
 
-            // get booking details from the client
-            int partySize = Integer.parseInt(reader.readLine());
-            int day = Integer.parseInt(reader.readLine());
-            int time = Integer.parseInt(reader.readLine());
-            String eventName = reader.readLine();
+            try {
+                // 1. Get scheduling details ONLY
+                int partySize = Integer.parseInt(reader.readLine());
+                int day = Integer.parseInt(reader.readLine());
+                int time = Integer.parseInt(reader.readLine());
+                
+                // 2. Attempt to book 
+                // Assuming bookTable returns true if a spot was found and reserved
+                boolean isTableAvailable = Application.myRestaurant.bookTable(partySize, day, time);
 
-            // check for available tables and book if possible
-            if (Application.myRestaurant.bookTable(partySize, day, time)) {
-                u.addEvent(eventName, day, time, partySize, false);
-                reservationPW.println("Booking was successful for event: " + eventName);
-            } else {
-                reservationPW.println("Booking was unsuccessful, no available tables for requested time.");
+                if (isTableAvailable) {
+                    // 3a. SUCCESS
+                    // Tell Client.java it is safe to ask for the name
+                    reservationPW.println("AVAILABLE");
+
+                    // NOW the server WAITS for the client to send the name
+                    String eventName = reader.readLine();
+
+                    // Finalize the user data
+                    u.addEvent(eventName, day, time, partySize, false);
+
+                    // Send final confirm text
+                    reservationPW.println("Booking was successful for event: " + eventName);
+
+                } else {
+                    // 3b. FAILURE
+                    reservationPW.println("Booking was unsuccessful, no available tables for requested time.");
+                }
+
+                // -- End of Event Creation Logic (Rachel) -- //
+            } catch (NumberFormatException e) {
+                System.out.println("SERVER ERROR: Client send non-number data!");
+            } catch (NullPointerException e ) {
+                System.out.println("SERVER ERROR: The allTables list is probably null.");
+            } catch (Exception e) {
+                System.out.println("SERVER CRASHED:");
             }
-
-            // -- End of Event Creation Logic (Rachel) -- //
+            
 
             // --- START DELETE RESERVATION LOGIC (Ann) --- //                
-                String reservationData; // each line in Reservation.txt
-                while ((reservationData = reader.readLine()) != null) {
-                    if (reservationData.contains(u.getUsername())) {
-                        // rdp stands for reservationDataParts
-                        String[] rdp = reservationData.split(",");
+                String eventToDelete = reader.readLine();
+
+                ArrayList<String> linesToKeep = new ArrayList<>();
+
+                BufferedReader fr = new BufferedReader(new FileReader("Reservations.txt"));
+                String reservationData;
+
+                while ((reservationData = fr.readLine()) != null) {
+                    String[] rdp = reservationData.split(",");
+                    if (rdp[0].equals(u.getUsername()) && rdp[1].equals(eventToDelete)) {
                         u.removeEvent(
-                            rdp[1],                      // eventName
-                            Integer.parseInt(rdp[2]),    // day
-                            Integer.parseInt(rdp[3]),    // time
-                            Integer.parseInt(rdp[4]),    // partySize
-                            Boolean.parseBoolean(rdp[5]) // isSpecialEvent
-                        );
+                        rdp[1],                      // eventName
+                        Integer.parseInt(rdp[2]),    // day
+                        Integer.parseInt(rdp[3]),    // time
+                        Integer.parseInt(rdp[4]),    // partySize
+                        Boolean.parseBoolean(rdp[5]) // isSpecialEvent
+                    );
+                    System.out.println("Deleting from Reservations.txt: " + reservationData);
+                    } else {
+                        linesToKeep.add(reservationData);
                     }
+                        
                 }
+                fr.close();
+                PrintWriter fileOverwriter = new PrintWriter(new FileWriter("Reservations.txt"));
+
+                for (String line : linesToKeep) {
+                    fileOverwriter.println(line);
+                }
+                fileOverwriter.close();
+
+                // Send updated list back to client
                 String serverOutput = u.getUserEvent().toString();
                 reservationPW.println(serverOutput);
                 reservationPW.flush(); // CRITICAL: ensures data is sent to client

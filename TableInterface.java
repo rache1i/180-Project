@@ -6,9 +6,10 @@ public interface TableInterface {
     public int getAvailableSeats();
     public void setAvailableSeats(int availableSeats);
 
-
+    /* Not sure if we need this
     public boolean getSpecialEvents();
     public void setSpecialEvents(boolean specialEvents);
+    */
 
 
     public String getTableName();
