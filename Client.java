@@ -217,31 +217,50 @@ public class Client {
 
         // -- End of Event Creation Logic (Rachel) -- //
             
-    // -- Start of View Account or Delete User Logic (Hamza) -- // 
-        //prompt user to check current reservations and delete account 
+        // -- Start of View Account or Delete User Logic (Hamza) -- // 
+            //prompt user to check current reservations and delete account 
 
-    while (true) {
-        System.out.println("Current reservations (1)");
-        System.out.println("Delete account (2)");
-        System.out.println("Exit (3)");
+            while (true) {
+                System.out.println("Current reservations (1)");
+                System.out.println("Delete account (2)");
+                System.out.println("Exit (3)");
+                System.out.println("Delete reservation (4)");
 
-        int choice = scan.nextInt();
-        scan.nextLine();
+                int choice = scan.nextInt();
+                scan.nextLine();
 
-        writer.println(choice); 
-        String serverResponse = reader.readLine();
-        System.out.println("Server: " + serverResponse);
+                writer.println(choice); 
 
-        if (serverResponse.equals("ACCOUNT_DELETED")) {
-            break;
-        }
-        if (serverResponse.equals("Goodbye")) {
-            break;
-    }
-}
-// -- End of View Account or Delete User Logic (Hamza) -- // 
+                if (choice == 4) {
+                    System.out.println("Enter the name of the event you want to delete:");
+                    String eventNameToDelete = scan.nextLine();
+                    writer.println(eventNameToDelete);
+                }
+            
+                String serverResponse = reader.readLine();
+                System.out.println("Server: " + serverResponse);
 
+                if (serverResponse == null) {
+                    break;
+                }
 
+                if (serverResponse.equals("ACCOUNT_DELETED")) {
+                    System.out.println("Your account has been deleted. Goodbye!");
+                    socket.close();
+                    return;    
+                }
+                if (serverResponse.equals("Goodbye")) {
+                    break;
+                }
+                
+            }
+            // -- End of View Account or Delete User Logic (Hamza) -- // 
+
+            // --- START DELETE EVENT RESERVATION LOGIC (Ann) ---
+            // (Handled via option 4 above)
+            // --- END DELETE RESERVATION LOGIC (Ann) --- //
+
+            /* 
             // --- START DELETE EVENT RESERVATION LOGIC (Ann) --- //
             try {
                 System.out.println("Type name of event you want to delete.");
@@ -267,6 +286,7 @@ public class Client {
                 System.err.println("Uh oh! Unknown exception occurred. Please debug.");
             }
             // --- END DELETE RESERVATION LOGIC (Ann) --- //
+            */
 
             scan.close();
             socket.close();
