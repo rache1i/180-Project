@@ -153,25 +153,29 @@ public class Client {
         // -- End of Login and Account Creation Logic -- //
 
         // -- Start of Event Creation Logic (Rachel) -- // 
-            //prompt user for party size, day, time, and event name. Send each of those to server
+            // prompt user for party size, day, time, and event name. Send each of those to server
             try {
-
+                // must vars declare outside loop first
+                int partySize;
                 do {
                     System.out.println("What is your party size?");
-                    int partySize = scan.nextInt();
+                    partySize = scan.nextInt();
                 } while (partySize <= 0 || partySize > 40);
                 writer.println(partySize);
     
 
+                int day;
                 do {
                     System.out.println("What day is your event on? (0 is today, 7 is a week from today)");
-                    int day = scan.nextInt();
+                    day = scan.nextInt();
                 } while (day < 0 || day > 7);
                 writer.println(day);
 
+                int time;
                 do {
-                    System.out.println("What time is your event? (24-hour format)");
-                    int time = scan.nextInt();
+                    System.out.println("What hour is your event? " +
+                                       "(24-hour format, accepts integers 0-23 )");
+                    time = scan.nextInt();
                     writer.println(time);
                 } while (time < 0 || time > 23);
                 writer.println(time);
@@ -189,7 +193,7 @@ public class Client {
                 System.out.println("Unknown exception");
             }
 
-        // -- ENd of Event Creation Logic (Rachel) -- //
+        // -- End of Event Creation Logic (Rachel) -- //
 
 
             // --- START DELETE EVENT RESERVATION LOGIC (Ann) --- //

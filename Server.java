@@ -137,27 +137,26 @@ public class Server {
             // -- End of Login and Account Creation Logic -- //
 
             // -- Start of Event Creation Logic (Rachel) -- //
+            User u = new User();
             PrintWriter reservationPW = new PrintWriter(socket.getOutputStream(), true);
 
-            //get booking details from the client
+            // get booking details from the client
             int partySize = Integer.parseInt(reader.readLine());
             int day = Integer.parseInt(reader.readLine());
             int time = Integer.parseInt(reader.readLine());
             String eventName = reader.readLine();
 
-            //check for available tables and book if possible
-            if (myRestaurant.bookTable(partySize, day, time)) {
-            User.addEvent(eventName, day, time, partySize, false);
-            reservationPW.println("Booking was successful for event: " + eventName):
+            // check for available tables and book if possible
+            if (Application.myRestaurant.bookTable(partySize, day, time)) {
+                u.addEvent(eventName, day, time, partySize, false);
+                reservationPW.println("Booking was successful for event: " + eventName);
             } else {
-            reservationPW.println("Booking was unsuccessful, no avaiable tables for requested time.");
+                reservationPW.println("Booking was unsuccessful, no available tables for requested time.");
             }
 
             // -- End of Event Creation Logic (Rachel) -- //
 
-            // --- START DELETE RESERVATION LOGIC (Ann) --- //
-                PrintWriter reservationPW = new PrintWriter("Reservation.txt");
-                User u = new User();
+            // --- START DELETE RESERVATION LOGIC (Ann) --- //                
                 String reservationData; // each line in Reservation.txt
                 while ((reservationData = reader.readLine()) != null) {
                     if (reservationData.contains(u.getUsername())) {
