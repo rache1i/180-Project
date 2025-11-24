@@ -44,9 +44,8 @@ public class Server {
             int index = -1;
 
             String action = reader.readLine(); // Variable to hold the action sent by the client (0 for login, 1 for create account)
-            String username; // Variable to hold the username sent by the client during login or account creation
+            String username = null; // Variable to hold the username sent by the client during login or account creation
             String password; // Variable to hold the password sent by the client during login or account creation
-            String currentUser = null; // track which user is logged in / created
 
             // -- Main Server Logic -- //
             // Read the action from the client (0 for login, 1 for create account)
@@ -137,7 +136,7 @@ public class Server {
 
             // -- Start of Event Creation Logic (Rachel) -- //
             User u = new User();
-            u.setUsername(currentUser); // to reference username if needed?
+            u.setUsername(username); // to reference username if needed?
                                         // this might be redundant
             PrintWriter reservationPW = new PrintWriter(socket.getOutputStream(), true);
 
@@ -174,7 +173,7 @@ public class Server {
             } catch (NumberFormatException e) {
                 System.out.println("SERVER ERROR: Client send non-number data!");
             } catch (NullPointerException e ) {
-                System.out.println("SERVER ERROR: The allTables list is probably null.");
+                System.out.println("SERVER ERROR: IDK.");
             } catch (Exception e) {
                 System.out.println("SERVER CRASHED:");
                 /**

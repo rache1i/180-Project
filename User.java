@@ -8,13 +8,12 @@ public class User implements UserInterface {
     // -- FIELDS -- //
     private String username;
     private String password;
-    private ArrayList<Event> userEvent; // users can only "own" have 1 event at a time
+    private ArrayList<Event> userEvent = new ArrayList<>(); // users can only "own" have 1 event at a time
 
     // -- CONSTRUCTORS -- //
     public User(String username, String password, ArrayList<Event> userEvent) {
         this.username = username;
         this.password = password;
-        this.userEvent = new ArrayList<>();
     }
 
     // CRITICAL empty constructor for Server.java logic
