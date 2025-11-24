@@ -175,10 +175,23 @@ public class Server {
                 System.out.println("SERVER ERROR: The allTables list is probably null.");
             } catch (Exception e) {
                 System.out.println("SERVER CRASHED:");
+                /**
+                 * This is a classic "Index Out of Bounds" error
+
+                    The Array Length is 8: Your restaurant is open from 9:00 to 17:00. That is a duration of 8 hours. Your availability array was created with size 8.
+
+                    The Index is 14: The user entered 14 (2:00 PM).
+
+                    The Crash: You are trying to put "Time 14" directly into the array. But the array only has slots 0 through 7.
+
+                    You forgot to subtract the opening time to convert the "Real Time" into the "Array Index".
+                 */
+                e.printStackTrace();
             }
             
 
-            // -- Start of View Reservations and delete Account Logic (Hamza) -- //
+            /*
+            // -- Start of View Reservations and Delete Account Logic (Hamza) -- //
 
             String choice = reader.readLine(); 
             if (choice.equals("1")) {
@@ -202,7 +215,7 @@ public class Server {
                 
                 deleteFromFile("Username.txt", index);
                 deleteFromFile("Password.txt", index);
-                deleteFromFile("restaurant.txt", index);
+                deleteFromFile("Restaurant.txt", index);
 
                 clientWriter.println("ACCOUNT_DELETED");
             }
@@ -217,6 +230,7 @@ public class Server {
             }
 
             // -- End of View Reservations and delete Account Logic (Hamza) -- //
+             */
 
             // --- START DELETE RESERVATION LOGIC (Ann) --- //                
                 String eventToDelete = reader.readLine();

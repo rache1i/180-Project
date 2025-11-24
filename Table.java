@@ -1,4 +1,5 @@
 public class Table implements TableInterface {
+    private Restaurant myRestaurant;
     private int numSeats;
     private int availableSeats;
     private String tableName;
@@ -9,7 +10,21 @@ public class Table implements TableInterface {
         this.numSeats = numSeats;
         this.availableSeats = numSeats;
         this.tableName = tableName;
-        this.tableAvailability = new boolean[7][r.getCloseTime() - r.getOpenTime()];
+        this.myRestaurant = r;
+        /*this.tableAvailability = new boolean[7][r.getCloseTime() - r.getOpenTime()];*/
+
+        int totalHours = r.getCloseTime() - r.getOpenTime();
+        // 7 represents days, totalHours represents operating hours of restaurant
+        this.tableAvailability = new boolean[7][totalHours];
+
+        // set all slots to open (true) at first
+        // in Java, boolean arrays default to 'false'
+        // if we don't do this, the table looks "booked" forever
+        for (int i = 0; i < 7; i++) {
+            for (int j = 0; j < totalHours; j++) {
+                tableAvailability[i][j] = true;
+            }
+        }
     }
 
     // getters and setters
@@ -34,10 +49,22 @@ public class Table implements TableInterface {
     }
 
     public boolean getTableAvailability(int day, int time) {
-        return tableAvailability[day][time];
+        /*return tableAvailability[day][time];*/
+
+        // Convert: e.g., Time 14:00 -> Index 5 because 14 - 9 = 5
+        int openTime = this.myRestaurant.getOpenTime();
+
+        int adjustedIndex = time - openTime;
+
+        return tableAvailability[day][adjustedIndex];
     }
 
     public void setTableAvailability(int day, int time, boolean isAvailable) {
-        tableAvailability[day][time] = isAvailable;
+        /*tableAvailability[day][time] = isAvailable;*/
+
+        int openTime = this.myRestaurant.getOpenTime();
+        int adjustedIndex = time - openTime;
+
+        tableAvailability[day][adjustedIndex] = isAvailable;
     }
 }

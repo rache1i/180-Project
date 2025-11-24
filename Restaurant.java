@@ -3,13 +3,15 @@ import java.util.ArrayList;
 public class Restaurant implements RestaurantInterface {
     private int openTime;
     private int closeTime;
-    private ArrayList<Table> allTables;
+    private ArrayList<Table> allTables = new ArrayList<>();
 
-
+    public Restaurant() {
+    };
+    
     public Restaurant(int openTime, int closeTime) {
         this.openTime = openTime;
         this.closeTime = closeTime;
-        this.allTables = new ArrayList<>();
+        /*this.allTables = new ArrayList<>();*/
     }
 
     public int getOpenTime() {
@@ -52,5 +54,11 @@ public class Restaurant implements RestaurantInterface {
             }
         }
         return false; // added this line -- method requires boolean return type
+    }
+
+    // Implements the two-argument interface method by delegating to the 3-argument version.
+    public boolean bookTable(int numSeats, int time) {
+        // Use a default day (0) for callers that don't specify day.
+        return bookTable(numSeats, 0, time);
     }
 }
