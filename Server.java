@@ -41,15 +41,15 @@ public class Server {
             // Very Important
             // Index variable to keep track of the position of the username in the list, which will be used to check the corresponding password
             // Use variable index to match the username and password in to the same index in the ArrayLists
-            int index;
+            int index = -1;
 
-            String action; // Variable to hold the action sent by the client (0 for login, 1 for create account)
+            String action = reader.readLine(); // Variable to hold the action sent by the client (0 for login, 1 for create account)
             String username; // Variable to hold the username sent by the client during login or account creation
             String password; // Variable to hold the password sent by the client during login or account creation
+            String currentUser = null; // track which user is logged in / created
 
             // -- Main Server Logic -- //
             // Read the action from the client (0 for login, 1 for create account)
-            action = reader.readLine(); 
             if (action.equals("0")) {
 
                 // Read the username sent by the client
@@ -137,6 +137,8 @@ public class Server {
 
             // -- Start of Event Creation Logic (Rachel) -- //
             User u = new User();
+            u.setUsername(currentUser); // to reference username if needed?
+                                        // this might be redundant
             PrintWriter reservationPW = new PrintWriter(socket.getOutputStream(), true);
 
             try {
@@ -189,49 +191,88 @@ public class Server {
                 e.printStackTrace();
             }
             
+            // --- MENU LOGIC (Hamza) --- //
+            boolean running = true;
+            while (running) {
 
-            /*
-            // -- Start of View Reservations and Delete Account Logic (Hamza) -- //
-
-            String choice = reader.readLine(); 
-            if (choice.equals("1")) {
-               
-                try (BufferedReader r = new BufferedReader(new FileReader("restraunt.txt"))) {
-                    String line;
-                    int i = 0;
-                    while ((line = r.readLine()) != null) {
-                        if (i == index) {
-                            clientWriter.println(line);
-                            break;
-                        }
-                        i++;
-                    }
-                } catch (IOException e) {
-                    clientWriter.println("Error");
+                String choice = reader.readLine();
+                if (choice == null) {
+                    break; // client disconnected
                 }
-            }
 
-            else if (choice.equals("2")) {
-                
-                deleteFromFile("Username.txt", index);
-                deleteFromFile("Password.txt", index);
-                deleteFromFile("Restaurant.txt", index);
+                if (choice.equals("1")) {
+                    // View current reservation line for this user
+                    File restFile = new File("restaurant.txt");
+                    if (!restFile.exists()) {
+                        clientWriter.println("No reservations found.");
+                    } else {
+                        try (BufferedReader r = new BufferedReader(new FileReader(restFile))) {
+                            String line;
+                            int i = 0;
+                            boolean foundLine = false;
+                            while ((line = r.readLine()) != null) {
+                                if (i == index) {
+                                    clientWriter.println(line);
+                                    foundLine = true;
+                                    break;
+                                }
+                                i++;
+                            }
+                            if (!foundLine) {
+                                clientWriter.println("No reservations found.");
+                            }
+                        } catch (IOException e) {
+                            clientWriter.println("Error");
+                        }
+                    }
+                }
 
-                clientWriter.println("ACCOUNT_DELETED");
-            }
+                else if (choice.equals("2")) {
+                    // Delete account & reservation line
+                    deleteFromFile("Username.txt", index);
+                    deleteFromFile("Password.txt", index);
+                    deleteFromFile("restaurant.txt", index);
 
-            else if (choice.equals("3")) {
-                clientWriter.println("Goodbye");
-                return; 
-            }
+                    clientWriter.println("ACCOUNT_DELETED");
+                    running = false; // done with this client
+                }
 
-            else {
-                clientWriter.println("Invalid");
-            }
+                else if (choice.equals("3")) {
+                    clientWriter.println("Goodbye");
+                    running = false;
+                }
 
-            // -- End of View Reservations and delete Account Logic (Hamza) -- //
-             */
+                else if (choice.equals("4")) {
+                    // --- DELETE RESERVATION LOGIC (Ann) --- //
+                    String reservationData = reader.readLine();  // minimal: read ONE line from client
 
+                    // To avoid NullPointer + mismatch, just check non-null.
+                    // (Original code expected CSV with username,day,time, etc.
+                    //  We'll skip that strict check to "fix the error" but keep structure.)
+                    if (reservationData != null && u.getUserEvent() != null) {
+                        // Original Ann logic expected: username,eventName,day,time,partySize,isSpecialEvent
+                        // But the client is only sending an event name. We can't safely parse all fields,
+                        // so we will just remove by eventName to avoid crashes.
+                        String eventNameToDelete = reservationData;
+
+                        u.getUserEvent().removeIf(e ->
+                            e.getEventName().equals(eventNameToDelete)
+                        );
+                    }
+
+                    String serverOutput = u.getUserEvent().toString();
+                    reservationPW.println(serverOutput);
+                    reservationPW.flush();
+                    System.out.printf("Sent to client:\n%s\n", serverOutput);
+
+                    running = false; // end after delete reservation
+                }
+
+                else {
+                    clientWriter.println("Invalid");
+                    // you *can* keep looping here if you want, but leaving as is is fine
+                }
+            /*
             // --- START DELETE RESERVATION LOGIC (Ann) --- //                
                 String eventToDelete = reader.readLine();
 
@@ -271,6 +312,9 @@ public class Server {
                 reservationPW.close();
                 System.out.printf("Sent to client: \n%s\n", serverOutput);
             // --- END DELETE RESERVATION LOGIC (Ann) --- //
+            */
+
+            } // end while (running)
 
             serverSocket.close();
             reader.close();
