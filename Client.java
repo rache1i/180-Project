@@ -216,6 +216,30 @@ public class Client {
             }
 
         // -- End of Event Creation Logic (Rachel) -- //
+            
+    // -- Start of View Account or Delete User Logic (Hamza) -- // 
+        //prompt user to check current reservations and delete account 
+
+    while (true) {
+        System.out.println("Current reservations (1)");
+        System.out.println("Delete account (2)");
+        System.out.println("Exit (3)");
+
+        int choice = scan.nextInt();
+        scan.nextLine();
+
+        writer.println(choice); 
+        String serverResponse = reader.readLine();
+        System.out.println("Server: " + serverResponse);
+
+        if (serverResponse.equals("ACCOUNT_DELETED")) {
+            break;
+        }
+        if (serverResponse.equals("Goodbye")) {
+            break;
+    }
+}
+// -- End of View Account or Delete User Logic (Hamza) -- // 
 
 
             // --- START DELETE EVENT RESERVATION LOGIC (Ann) --- //

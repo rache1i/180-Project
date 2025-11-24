@@ -178,6 +178,46 @@ public class Server {
             }
             
 
+            // -- Start of View Reservations and delete Account Logic (Hamza) -- //
+
+            String choice = reader.readLine(); 
+            if (choice.equals("1")) {
+               
+                try (BufferedReader r = new BufferedReader(new FileReader("restraunt.txt"))) {
+                    String line;
+                    int i = 0;
+                    while ((line = r.readLine()) != null) {
+                        if (i == index) {
+                            clientWriter.println(line);
+                            break;
+                        }
+                        i++;
+                    }
+                } catch (IOException e) {
+                    clientWriter.println("Error");
+                }
+            }
+
+            else if (choice.equals("2")) {
+                
+                deleteFromFile("Username.txt", index);
+                deleteFromFile("Password.txt", index);
+                deleteFromFile("restaurant.txt", index);
+
+                clientWriter.println("ACCOUNT_DELETED");
+            }
+
+            else if (choice.equals("3")) {
+                clientWriter.println("Goodbye");
+                return; 
+            }
+
+            else {
+                clientWriter.println("Invalid");
+            }
+
+            // -- End of View Reservations and delete Account Logic (Hamza) -- //
+
             // --- START DELETE RESERVATION LOGIC (Ann) --- //                
                 String eventToDelete = reader.readLine();
 
@@ -229,4 +269,31 @@ public class Server {
              e.printStackTrace();
         } 
     }
+    // Helper Methods 
+
+    private static void deleteFromFile(String file, int index) {
+        File input = new File(file);
+        File temp = new File("temp.txt");
+
+        try (
+            BufferedReader reader = new BufferedReader(new FileReader(input));
+            PrintWriter writer = new PrintWriter(new FileWriter(temp))
+        ) {
+            String line;
+            int currentIndex = 0;
+
+            while ((line = reader.readLine()) != null) {
+                if (currentIndex != index) {
+                    writer.println(line);
+                }
+                currentIndex++;
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        input.delete();
+        temp.renameTo(input);
+    }
+
 }
