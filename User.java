@@ -73,7 +73,7 @@ public class User implements UserInterface {
      */
     private void saveEventsToFile() {
         // `false` means OVERWRITE
-        try (FileWriter fw = new FileWriter("Reservations.txt", false);
+        try (FileWriter fw = new FileWriter("Reservations.txt", true);
              PrintWriter pw = new PrintWriter(fw)) {
 
             // Loop for each Event object called e in the userEvent ArrayList 
