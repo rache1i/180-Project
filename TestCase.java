@@ -16,7 +16,7 @@ public class TestCase {
         r.addTable(t);
         assertTrue(r.getAllTables().contains(t));
     }
-    @Test(timeout=1000);
+    @Test(timeout=1000)
     public void testBookTable() {
         Restaurant r = new Restaurant(12,5);
         Table t = new Table(4, "4A");
@@ -35,7 +35,7 @@ public class TestCase {
         assertFalse(e.isSpecialEvent());
 
     }
-    @Test(timeout=1000);
+    @Test(timeout=1000)
     public void testLogin() {
         User u = new User("Hamza", "123");
         assertEquals("Hamza", u.getUsername());

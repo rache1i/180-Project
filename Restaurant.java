@@ -29,7 +29,7 @@ public class Restaurant implements RestaurantInterface {
     // Books a table with the specified number of seats at the given time
     public boolean bookTable(int numSeats, int day, int time) {
         if (time < openTime || time >= closeTime) {
-            System.out.println("Restaurant is closed at time: " + time);
+            System.out.println("Restaurant is closed at time: " + time + "open time: " + openTime);
             return false;
         }
 

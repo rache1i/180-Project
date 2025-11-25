@@ -73,7 +73,7 @@ public class User implements UserInterface {
      */
     private void saveEventsToFile() {
         // `false` means OVERWRITE
-        try (FileWriter fw = new FileWriter("Reservations.txt", false);
+        try (FileWriter fw = new FileWriter("Reservations.txt", true);
              PrintWriter pw = new PrintWriter(fw)) {
 
             // Loop for each Event object called e in the userEvent ArrayList 
@@ -104,7 +104,7 @@ public class User implements UserInterface {
         saveEventsToFile();
         System.out.println("Reservation " + eventName 
                            + " for a party of " + partySize 
-                           + " was successfully booked for " + day + time);
+                           + " was successfully booked for " + day + " at " + time);
     }
 
     public void removeEvent(String eventName, int day, int time, int partySize, boolean isSpecialEvent) {
