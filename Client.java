@@ -58,14 +58,11 @@ public class Client {
                             } else {
                                 System.out.println("Incorrect password. Please try again.");
                             }
-                        }
-
-                        break; // Exit the loop after successful login
-                        
+                        } 
+                        break; // Exit the outer loop after successful login
 
                     } else if (userExist.equals("Username Not Found")) {
                         System.out.println("Username not found. Please try again.");
-                        System.out.println(userExist);
                     }
                 }
                 
@@ -146,80 +143,81 @@ public class Client {
                 
                 // After successful account creation, print a welcome message
                 System.out.println("Account created successfully! Welcome.");
+                
+                // -- Start of Event Creation Logic (Rachel) -- // 
+                // prompt user for party size, day, time, and event name. Send each of those to server
+                // fixByAnn(Event Creation Logic): Split into two requests: 1. Check Availability, 2. Send Name.
+                try {
+                    // must vars declare outside loop first
+                    int partySize;
+                    do {
+                        System.out.println("What is your party size?");
+                        try {
+                            partySize = Integer.parseInt(scan.nextLine());/*scan.nextInt();*/
+                        } catch (NumberFormatException e) {
+                            partySize = -1; // invalid, force loop to repeat
+                        }
+                    } while (partySize <= 0 || partySize > 40);
+                    //writer.println(partySize);
+        
+
+                    int day;
+                    do {
+                        System.out.println("What day is your event on? (0 is today, 7 is a week from today)");
+                        day = scan.nextInt();
+                    } while (day < 0 || day > 7);
+                    //writer.println(day);
+
+                    int time;
+                    do {
+                        System.out.println("What hour is your event? " +
+                                        "(24-hour format, accepts integers 9-17 )");
+                        time = scan.nextInt();
+                            // OPEN                  // CLOSE 
+                    } while (time < 9 /*0*/ || time > 17 /*23*/);
+                    //writer.println(time);
+
+                    // STEP 1: Send data to check availability
+                    writer.println(partySize);
+                    writer.println(day);
+                    writer.println(time);
+
+                    // STEP 2: Read immediate response from server
+                    String serverStep1Response = reader.readLine();
+                    
+                    // STEP 3. ONLY ask for name if server send success path 3a
+                    if (serverStep1Response.equals("AVAILABLE")) {
+                        System.out.println("What is the name of your event?");
+                        // Consume leftover newline from nextInt
+                        scan.nextLine();
+                        String eventName = scan.nextLine();
+                        writer.println(eventName);
+
+                        //read response from server and print it out
+                        String bookingResult = reader.readLine();
+                        System.out.println(bookingResult);
+                    } else {
+                        // Not available
+                        System.out.println(serverStep1Response);
+                    }
+                } catch (InputMismatchException ime) {
+                    System.out.println("Invalid input. Please enter in numeric values for party size, day, and time.");
+                } catch (Exception e) {
+                    System.out.println("Unknown exception");
+                    e.printStackTrace();
+                }
+
+            // -- End of Event Creation Logic (Rachel) -- //
+
             } else {
                 System.out.println("Invalid input. Please enter 'yes' or 'no'.");
             }
             
         // -- End of Login and Account Creation Logic -- //
 
-        // -- Start of Event Creation Logic (Rachel) -- // 
-            // prompt user for party size, day, time, and event name. Send each of those to server
-            // fixByAnn(Event Creation Logic): Split into two requests: 1. Check Availability, 2. Send Name.
-            try {
-                // must vars declare outside loop first
-                int partySize;
-                do {
-                    System.out.println("What is your party size?");
-                    try {
-                        partySize = Integer.parseInt(scan.nextLine());/*scan.nextInt();*/
-                    } catch (NumberFormatException e) {
-                        partySize = -1; // invalid, force loop to repeat
-                    }
-                } while (partySize <= 0 || partySize > 40);
-                //writer.println(partySize);
-    
-
-                int day;
-                do {
-                    System.out.println("What day is your event on? (0 is today, 7 is a week from today)");
-                    day = scan.nextInt();
-                } while (day < 0 || day > 7);
-                //writer.println(day);
-
-                int time;
-                do {
-                    System.out.println("What hour is your event? " +
-                                       "(24-hour format, accepts integers 9-17 )");
-                    time = scan.nextInt();
-                        // OPEN                  // CLOSE 
-                } while (time < 9 /*0*/ || time > 17 /*23*/);
-                //writer.println(time);
-
-                // STEP 1: Send data to check availability
-                writer.println(partySize);
-                writer.println(day);
-                writer.println(time);
-
-                // STEP 2: Read immediate response from server
-                String serverStep1Response = reader.readLine();
-                
-                // STEP 3. ONLY ask for name if server send success path 3a
-                if (serverStep1Response.equals("AVAILABLE")) {
-                    System.out.println("What is the name of your event?");
-                    // Consume leftover newline from nextInt
-                    scan.nextLine();
-                    String eventName = scan.nextLine();
-                    writer.println(eventName);
-
-                    //read response from server and print it out
-                    String bookingResult = reader.readLine();
-                    System.out.println(bookingResult);
-                } else {
-                    // Not available
-                    System.out.println(serverStep1Response);
-                }
-            } catch (InputMismatchException ime) {
-                System.out.println("Invalid input. Please enter in numeric values for party size, day, and time.");
-            } catch (Exception e) {
-                System.out.println("Unknown exception");
-                e.printStackTrace();
-            }
-
-        // -- End of Event Creation Logic (Rachel) -- //
             
-        // -- Start of View Account or Delete User Logic (Hamza) -- // 
-            //prompt user to check current reservations and delete account 
-
+            // -- Start of View Account or Delete User Logic (Hamza) -- // 
+            //prompt user to check current reservations and delete account  
             while (true) {
                 System.out.println("Current reservations (1)");
                 System.out.println("Delete account (2)");
@@ -231,62 +229,27 @@ public class Client {
 
                 writer.println(choice); 
 
-                if (choice == 4) {
-                    System.out.println("Enter the name of the event you want to delete:");
-                    String eventNameToDelete = scan.nextLine();
-                    writer.println(eventNameToDelete);
-                }
+                
             
                 String serverResponse = reader.readLine();
-                System.out.println("Server: " + serverResponse);
-
+                System.out.println(serverResponse);
                 if (serverResponse == null) {
                     break;
                 }
 
                 if (serverResponse.equals("ACCOUNT_DELETED")) {
                     System.out.println("Your account has been deleted. Goodbye!");
-                    socket.close();
-                    return;    
+                    break;
                 }
                 if (serverResponse.equals("Goodbye")) {
                     break;
                 }
+                if (serverResponse.equals("RESERVATION_DELETED")) {
+                    System.out.println("Your reservation has been deleted. Goodbye!");
+                    break;
+                }
                 
             }
-            // -- End of View Account or Delete User Logic (Hamza) -- // 
-
-            // --- START DELETE EVENT RESERVATION LOGIC (Ann) ---
-            // (Handled via option 4 above)
-            // --- END DELETE RESERVATION LOGIC (Ann) --- //
-
-            /* 
-            // --- START DELETE EVENT RESERVATION LOGIC (Ann) --- //
-            try {
-                System.out.println("Type name of event you want to delete.");
-                String eventName = scan.nextLine();
-                
-                // send the message to the server using PrintWriter
-                writer.write(eventName);
-                writer.println();
-                writer.flush(); // CRITICAL: ensure data is sent to the server
-                System.out.printf("Sent to server:\n%s\n", eventName);
-
-                // Wait for a response
-                String serverOutput = reader.readLine();
-                
-                // Once the message comes in, print it to see what processing was performed
-                System.out.printf("Received from server: \n%s\n", serverOutput);
-
-            } catch (FileNotFoundException e) {
-                System.err.println("Err! Reservations.txt file not found.");
-            } catch (NoSuchElementException e) {
-                System.err.println("Err! Event doesn't exist in Reservations.txt"); 
-            } catch (Exception e) {
-                System.err.println("Uh oh! Unknown exception occurred. Please debug.");
-            }
-            // --- END DELETE RESERVATION LOGIC (Ann) --- //
-            */
 
             scan.close();
             socket.close();
