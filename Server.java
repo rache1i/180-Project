@@ -221,7 +221,7 @@ public class Server {
                                 " Day: " + rdp[2] + 
                                 " Time: " + rdp[3] + 
                                 " Party Size: " + rdp[4] + 
-                                " Special event: " + rdp[5]);
+                                " Special Event: " + rdp[5]);
                         } catch (IOException e) {
                             clientWriter.println("Error");
                         }
@@ -311,7 +311,6 @@ public class Server {
         ) {
             String line;
             int currentIndex = 0;
-
             
 
             while ((line = reader.readLine()) != null) {

@@ -1,4 +1,4 @@
-//Client.java GUI CODE
+
 
 import javax.swing.*;
 import java.io.*;
@@ -17,7 +17,7 @@ import java.awt.*;
  * @version November 10, 2025
  */
 
-public class ... {
+public class signupGUI {
     public static void main(String[] args) {
 
         // -- COLOR VARIABLES -- //
